@@ -49,6 +49,33 @@ fn validate_node(schema: &Value, instance: &Value, path: &str) -> Option<Validat
         });
     }
 
+    if schema_type == "number"
+        && let Some(min_value) = schema.get("min").and_then(Value::as_f64)
+        && let Some(number) = instance.as_f64()
+        && number < min_value
+    {
+        return Some(ValidationError {
+            path: normalize_path(path),
+            message: format!("value must be >= {}", min_value),
+        });
+    }
+
+    if schema_type == "object"
+        && let Some(object) = instance.as_object()
+        && let Some(required_fields) = schema.get("required").and_then(Value::as_array)
+    {
+        for field in required_fields {
+            if let Some(field_name) = field.as_str()
+                && !object.contains_key(field_name)
+            {
+                return Some(ValidationError {
+                    path: join_path(path, field_name),
+                    message: "is required".to_string(),
+                });
+            }
+        }
+    }
+
     None
 }
 
@@ -57,5 +84,13 @@ fn normalize_path(path: &str) -> String {
         "$".to_string()
     } else {
         path.to_string()
+    }
+}
+
+fn join_path(parent: &str, child: &str) -> String {
+    if parent.is_empty() {
+        child.to_string()
+    } else {
+        format!("{}.{}", parent, child)
     }
 }
