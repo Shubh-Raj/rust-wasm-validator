@@ -62,16 +62,28 @@ fn validate_node(schema: &Value, instance: &Value, path: &str) -> Option<Validat
 
     if schema_type == "object"
         && let Some(object) = instance.as_object()
-        && let Some(required_fields) = schema.get("required").and_then(Value::as_array)
     {
-        for field in required_fields {
-            if let Some(field_name) = field.as_str()
-                && !object.contains_key(field_name)
-            {
-                return Some(ValidationError {
-                    path: join_path(path, field_name),
-                    message: "is required".to_string(),
-                });
+        if let Some(required_fields) = schema.get("required").and_then(Value::as_array) {
+            for field in required_fields {
+                if let Some(field_name) = field.as_str()
+                    && !object.contains_key(field_name)
+                {
+                    return Some(ValidationError {
+                        path: join_path(path, field_name),
+                        message: "is required".to_string(),
+                    });
+                }
+            }
+        }
+
+        if let Some(properties) = schema.get("properties").and_then(Value::as_object) {
+            for (field_name, field_schema) in properties {
+                if let Some(field_value) = object.get(field_name) {
+                    let child_path = join_path(path, field_name);
+                    if let Some(error) = validate_node(field_schema, field_value, &child_path) {
+                        return Some(error);
+                    }
+                }
             }
         }
     }
