@@ -97,3 +97,23 @@ fn nested_errors_include_full_path() {
     assert_eq!(result["error"]["path"], "user.address.zip");
     assert_eq!(result["error"]["message"], "is required");
 }
+
+#[test]
+fn min_constraint_fails_with_expected_message() {
+    let schema = r#"
+    {
+        "type": "object",
+        "required": ["age"],
+        "properties": {
+            "age": { "type": "number", "min": 18 }
+        }
+    }
+    "#;
+
+    let instance = r#"{ "age": 15 }"#;
+    let result = run(schema, instance);
+
+    assert_eq!(result["valid"], false);
+    assert_eq!(result["error"]["path"], "age");
+    assert_eq!(result["error"]["message"], "value must be >= 18");
+}
