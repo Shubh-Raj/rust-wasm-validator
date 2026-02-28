@@ -50,13 +50,16 @@ fn validate_node(schema: &Value, instance: &Value, path: &str) -> Option<Validat
     }
 
     if schema_type == "number"
-        && let Some(min_value) = schema.get("min").and_then(Value::as_f64)
+        && let Some(min_value) = schema
+            .get("min")
+            .or_else(|| schema.get("minimum"))
+            .and_then(Value::as_f64)
         && let Some(number) = instance.as_f64()
         && number < min_value
     {
         return Some(ValidationError {
             path: normalize_path(path),
-            message: format!("value must be >= {}", min_value),
+            message: format!("value must be >= {}", format_number(min_value)),
         });
     }
 
@@ -104,5 +107,13 @@ fn join_path(parent: &str, child: &str) -> String {
         child.to_string()
     } else {
         format!("{}.{}", parent, child)
+    }
+}
+
+fn format_number(value: f64) -> String {
+    if value.fract() == 0.0 {
+        format!("{value:.0}")
+    } else {
+        value.to_string()
     }
 }
