@@ -1,0 +1,15 @@
+{
+  "name": "rust-wasm-validator",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "rust_wasm_validator_bg.wasm",
+    "rust_wasm_validator.js",
+    "rust_wasm_validator.d.ts"
+  ],
+  "main": "rust_wasm_validator.js",
+  "types": "rust_wasm_validator.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
