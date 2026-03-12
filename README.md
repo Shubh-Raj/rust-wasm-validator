@@ -5,7 +5,7 @@ logic can be compiled to WebAssembly and called from JavaScript.
 
 ## Project Goal
 
-This project demonstrates a architecture where:
+This project demonstrates an architecture where:
 
 1. Validation logic is implemented in Rust.
 2. Rust code is compiled to WASM.
@@ -22,6 +22,13 @@ The validator supports a small subset of schema rules:
 - `required` fields for objects
 - numeric `min` constraints
 - nested object validation through `properties`
+
+## Architecture Check
+
+- Input boundary: JavaScript sends schema/data JSON as strings.
+- WASM boundary: `validate_json` in Rust is exported via `wasm-bindgen`.
+- Runtime boundary: Rust performs all validation decisions.
+- Output boundary: Rust returns a structured JSON result string to JavaScript.
 
 Validation errors return a structured payload with a precise dot path like
 `user.address.zip`.
@@ -91,5 +98,4 @@ This project illustrates a practical migration path:
 - move deterministic runtime logic into Rust
 - reuse the same Rust behavior in any JS environment that can load WASM
 
-That architecture helps replace duplicated JavaScript runtime logic with a
-single Rust implementation.
+That architecture helps replace duplicated JavaScript runtime logic with a single Rust implementation.
