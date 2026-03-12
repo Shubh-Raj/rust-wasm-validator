@@ -1,11 +1,11 @@
 # rust-wasm-validator
 
-`rust-wasm-validator` is a minimal educational project showing how Rust validation
+`rust-wasm-validator` is a project showing how Rust validation
 logic can be compiled to WebAssembly and called from JavaScript.
 
 ## Project Goal
 
-This project demonstrates a small architecture where:
+This project demonstrates a architecture where:
 
 1. Validation logic is implemented in Rust.
 2. Rust code is compiled to WASM.

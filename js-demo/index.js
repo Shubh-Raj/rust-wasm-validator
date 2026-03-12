@@ -3,8 +3,15 @@ const path = require("node:path");
 const { pathToFileURL } = require("node:url");
 
 async function main() {
-    const schemaPath = path.resolve(__dirname, "example-schema.json");
-    const dataPath = path.resolve(__dirname, "example-data.json");
+    const schemaArg = process.argv[2];
+    const dataArg = process.argv[3];
+
+    const schemaPath = schemaArg
+        ? path.resolve(process.cwd(), schemaArg)
+        : path.resolve(__dirname, "example-schema.json");
+    const dataPath = dataArg
+        ? path.resolve(process.cwd(), dataArg)
+        : path.resolve(__dirname, "example-data.json");
     const wasmPath = path.resolve(__dirname, "../pkg/rust_wasm_validator_bg.wasm");
 
     const schema = await fs.readFile(schemaPath, "utf8");
